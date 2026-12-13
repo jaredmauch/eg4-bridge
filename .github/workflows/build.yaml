@@ -3,10 +3,10 @@ name: Build
 on:
   push:
     branches:
-    - master
+    - main
   pull_request:
     branches:
-    - master
+    - main
 
 jobs:
   clippy:
@@ -16,22 +16,14 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v2
-
-      - uses: actions/cache@v2
-        with:
-          path: |
-            /usr/share/rust
-            ~/.cargo
-            target
-          key: clippy-${{ hashFiles('**/Cargo.lock') }}
+      - uses: actions/checkout@v7
 
       - name: Install Rust
-        uses: actions-rs/toolchain@v1
+        uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: stable
-          profile: minimal
-          override: true
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
 
       - name: Install required cargo
         run: cargo install clippy-sarif sarif-fmt
@@ -44,7 +36,7 @@ jobs:
         continue-on-error: true
 
       - name: Upload analysis results to GitHub
-        uses: github/codeql-action/upload-sarif@v2
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: rust-clippy-results.sarif
           wait-for-processing: true
@@ -76,23 +68,14 @@ jobs:
           machine: arm
           arch: arm
         - build: darwin-amd64
-          os: macos-11
+          os: macos-latest
           target: x86_64-apple-darwin
         - build: darwin-arm64
-          os: macos-11
+          os: macos-latest
           target: aarch64-apple-darwin
 
     steps:
-      - uses: actions/checkout@v2
-
-      - uses: actions/cache@v2
-        with:
-          path: |
-            /usr/share/rust
-            ~/.cargo
-            ~/openssl-1.1.1l
-            target
-          key: ${{ matrix.target }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+      - uses: actions/checkout@v7
 
       - name: Install packages
         if: matrix.packages
@@ -114,25 +97,23 @@ jobs:
           echo OPENSSL_INCLUDE_DIR=~/openssl-1.1.1l/include >>$GITHUB_ENV
 
       - name: Install Rust
-        uses: actions-rs/toolchain@v1
+        uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: stable
-          profile: minimal
-          override: true
-          target: ${{ matrix.target }}
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
 
       - name: Build release binary
-        uses: actions-rs/cargo@v1
-        with:
-          command: build
-          args: --release --target ${{ matrix.target }}
+        run: cargo build --release --target ${{ matrix.target }}
 
       - name: Rename release binary
         run: |
-          mv target/${{ matrix.target }}/release/lxp-bridge lxp-bridge.${{ matrix.build }}
+          mv target/${{ matrix.target }}/release/eg4-bridge eg4-bridge.${{ matrix.build }}
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
-          name: lxp-bridge.${{ matrix.build }}
-          path: lxp-bridge.${{ matrix.build }}
+          name: eg4-bridge.${{ matrix.build }}
+          path: eg4-bridge.${{ matrix.build }}
