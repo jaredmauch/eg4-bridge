@@ -27,8 +27,6 @@ anyhow = "1.0.81"
 bytes = "1.5.0"
 clap = { version = "4.5.3", features = ["derive"] }
 crc16 = "0.4.0"
-# Not imported in code; keeps resolution off crypto-common 0.1.7, which pins generic-array to =0.14.7.
-crypto-common = "=0.1.6"
 env_logger = { version = "0.11.3", default-features = false, features = [] }
 futures = "0.3.30"
 log = "0.4.21"
