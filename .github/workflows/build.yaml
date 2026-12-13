@@ -44,6 +44,9 @@ jobs:
   build:
     name: Build ${{ matrix.build }}
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      actions: read
     continue-on-error: true
     strategy:
       matrix:
