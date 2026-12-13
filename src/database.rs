@@ -1,5 +1,5 @@
 use crate::prelude::*;
-use sqlx::{postgres::PgConnectOptions, postgres::PgPoolOptions, PgPool};
+use sqlx::{postgres::PgConnectOptions, postgres::PgPoolOptions, AssertSqlSafe, PgPool};
 use std::sync::RwLock;
 use std::sync::Arc;
 use std::sync::Mutex;
@@ -174,7 +174,8 @@ impl Database {
         let mut conn = pool.acquire().await?;
 
         // Bind integer-like fields as i64 and fractional fields as f64 to match schema types.
-        sqlx::query(query)
+        // AssertSqlSafe: query text is built from fixed column/placeholder lists (binds carry values).
+        sqlx::query(AssertSqlSafe(query))
             .bind(data.status as i64)
             .bind(data.v_pv_1.unwrap_or(0.0) as i64)
             .bind(data.v_pv_2.unwrap_or(0.0) as i64)
