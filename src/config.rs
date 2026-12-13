@@ -3,7 +3,7 @@ use crate::register::RegisterParser;
 
 use serde::Deserialize;
 use serde_with::serde_as;
-use serde_yaml;
+use yaml_serde;
 use std::sync::{Arc, Mutex};
 
 /// Main configuration structure that holds all settings for the EG4 bridge application.
@@ -483,7 +483,7 @@ impl Config {
         let content = std::fs::read_to_string(&file)
             .map_err(|err| anyhow!("config.rs:error reading {}: {}", file, err))?;
 
-        let config: Self = serde_yaml::from_str(&content)?;
+        let config: Self = yaml_serde::from_str(&content)?;
         
         // Log configuration details
         info!("Configuration loaded successfully:");
