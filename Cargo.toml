@@ -43,11 +43,11 @@ serde_json = "1.0.114"
 yaml_serde = "0.10.7"
 tokio = { version = "1.36.0", features = ["net", "macros", "signal", "rt-multi-thread"] }
 tokio-util = { version = "0.7.10", features = ["codec"] }
-chrono = { version = "0.4.35", features = ["serde"] }
+jiff = { version = "1.1.1", features = ["serde"] }
 enum_dispatch = "0.3.12"
 async-trait = "0.1.77"
 influxdb-line-protocol = "2.0.0"
 # 0.9 splits runtime/TLS features and gates MySQL RSA auth behind optional `mysql-rsa` (rsa ^0.10).
-sqlx = { version = "0.9.1", features = ["runtime-tokio", "tls-native-tls", "any", "sqlite", "postgres", "mysql", "chrono", "migrate"] }
+sqlx = { version = "0.9.1", features = ["runtime-tokio", "tls-native-tls", "any", "sqlite", "postgres", "mysql", "migrate"] }
 url = "2.5.0"
 reqwest = "0.13.2"

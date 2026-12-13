@@ -1,5 +1,8 @@
 use crate::prelude::*;
 
+use jiff::{Timestamp, ZonedDateTime};
+#[cfg(feature = "mocks")]
+use jiff::tz::TimeZone;
 use nom::Parser;
 
 // 2022-03-04 05:06:07 hardcoded time for tests
@@ -60,26 +63,26 @@ impl Utils {
     }
 
     #[cfg(not(feature = "mocks"))]
-    pub fn utc() -> chrono::DateTime<chrono::Utc> {
-        chrono::Utc::now()
+    pub fn utc() -> Timestamp {
+        Timestamp::now()
     }
 
     #[cfg(feature = "mocks")]
-    pub fn utc() -> chrono::DateTime<chrono::Utc> {
-        use chrono::TimeZone;
+    pub fn utc() -> Timestamp {
         // [22, 3, 4, 5, 6, 7] hardcoded for tests
-        chrono::Utc.timestamp(HARDCODED_TEST_TIME, 0)
+        Timestamp::from_second(HARDCODED_TEST_TIME).expect("hardcoded test timestamp")
     }
 
     #[cfg(not(feature = "mocks"))]
-    pub fn localtime() -> chrono::DateTime<chrono::Local> {
-        chrono::Local::now()
+    pub fn localtime() -> ZonedDateTime {
+        ZonedDateTime::now()
     }
 
     #[cfg(feature = "mocks")]
-    pub fn localtime() -> chrono::DateTime<chrono::Local> {
-        use chrono::TimeZone;
+    pub fn localtime() -> ZonedDateTime {
         // [22, 3, 4, 5, 6, 7] hardcoded for tests
-        chrono::Local.timestamp(HARDCODED_TEST_TIME, 0)
+        Timestamp::from_second(HARDCODED_TEST_TIME)
+            .expect("hardcoded test timestamp")
+            .to_zoned_datetime(TimeZone::system())
     }
 }

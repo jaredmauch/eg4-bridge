@@ -897,7 +897,7 @@ impl Coordinator {
         if let Some(obj) = json.as_object_mut() {
             obj.insert("serial".to_string(), serde_json::Value::String(data.inverter.to_string()));
             // Add current timestamp in seconds since epoch
-            obj.insert("time".to_string(), serde_json::Value::Number(serde_json::Number::from(chrono::Utc::now().timestamp())));
+            obj.insert("time".to_string(), serde_json::Value::Number(serde_json::Number::from(jiff::Timestamp::now().as_second())));
             
             // Add raw_data field with register values
             let mut raw_data = serde_json::Map::new();

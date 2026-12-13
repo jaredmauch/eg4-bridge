@@ -4,8 +4,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use crate::coordinator::PacketStats;
 
-use chrono::TimeZone;
 use influxdb_line_protocol::LineProtocolBuilder;
+use jiff::Timestamp;
 use url::Url;
 
 static MEASUREMENT: &str = "eg4_inverter";
@@ -107,7 +107,7 @@ impl Influx {
 
         // Test the connection by writing a test point
         info!("Testing InfluxDB connection...");
-        let ts = chrono::Utc::now().timestamp();
+        let ts = Timestamp::now().as_second();
         let test_body = LineProtocolBuilder::new()
             .measurement("connection_test")
             .tag("test", "true")
@@ -207,7 +207,7 @@ impl Influx {
 
                     info!("Decoded values: {:?}", decoded_values);
 
-                    if chrono::Utc.timestamp_opt(timestamp, 0).single().is_none() {
+                    if Timestamp::from_second(timestamp).is_err() {
                         return Err(anyhow!("Invalid timestamp: {}", timestamp));
                     }
 

@@ -1,13 +1,14 @@
-// simple wrapper around a DateTime so we can support converting to
+// simple wrapper around a Timestamp so we can support converting to
 // influxdb::Timestamp with a preset precision - to the second is more
 // than good enough and should let Influx store it more efficiently.
 
 use crate::utils::Utils;
 
+use jiff::Timestamp;
 use serde::{Serialize, Serializer};
 
 #[derive(Eq, PartialEq, Clone, Debug)]
-pub struct UnixTime(pub chrono::DateTime<chrono::Utc>);
+pub struct UnixTime(pub Timestamp);
 
 impl UnixTime {
     pub fn now() -> Self {
@@ -15,13 +16,12 @@ impl UnixTime {
     }
 }
 
-// default chrono serialization uses RFC3339 with nanosecond precision..
-// a bit overkill for our uses. clamp it to seconds.
+// Serialize as unix seconds rather than a full RFC3339 string.
 impl Serialize for UnixTime {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: Serializer,
     {
-        serializer.serialize_i64(self.0.timestamp())
+        serializer.serialize_i64(self.0.as_second())
     }
 }

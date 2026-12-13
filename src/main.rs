@@ -41,7 +41,7 @@ async fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
             writeln!(
                 buf,
                 "[{} {} {}] {}",
-                chrono::Local::now().format("%Y-%m-%dT%H:%M:%S%.3f"),
+                jiff::ZonedDateTime::now().strftime("%Y-%m-%dT%H:%M:%S%.3f"),
                 record.level(),
                 record.module_path().unwrap_or(""),
                 record.args()
