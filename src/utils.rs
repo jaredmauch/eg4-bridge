@@ -58,10 +58,6 @@ impl Utils {
         }
     }
 
-    pub fn current_time_for_nom(input: &[u8]) -> nom::IResult<&[u8], UnixTime> {
-        Ok((input, UnixTime::now()))
-    }
-
     #[cfg(not(feature = "mocks"))]
     pub fn utc() -> Timestamp {
         Timestamp::now()

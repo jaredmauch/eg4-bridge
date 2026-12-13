@@ -10,6 +10,12 @@ use serde::{Serialize, Serializer};
 #[derive(Eq, PartialEq, Clone, Debug)]
 pub struct UnixTime(pub Timestamp);
 
+impl Default for UnixTime {
+    fn default() -> Self {
+        Self::now()
+    }
+}
+
 impl UnixTime {
     pub fn now() -> Self {
         Self(Utils::utc())

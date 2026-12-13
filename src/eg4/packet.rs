@@ -251,7 +251,7 @@ pub struct ReadInputAll {
     pub f_eps_l2: f64,
 
     // following are for influx capability only
-    #[nom(Parse = "Utils::current_time_for_nom")]
+    #[nom(Ignore)]
     pub time: UnixTime,
     #[nom(Ignore)]
     pub datalog: Serial,
@@ -508,7 +508,7 @@ pub struct ReadInput1 {
     #[nom(Parse = "Utils::le_u16_div10")]
     pub v_bus_2: f64,
 
-    #[nom(Parse = "Utils::current_time_for_nom")]
+    #[nom(Ignore)]
     pub time: UnixTime,
     #[nom(Ignore)]
     pub datalog: Serial,
@@ -619,25 +619,16 @@ pub struct ReadInput2 {
     // Result code from auto-test
     pub auto_test_result: u16,
 
-    // Battery information
-    // Battery manufacturer/brand identifier
-    // Known values:
-    // 0: Unknown/Not configured
-    // 1: Pylon
-    // 2: Dyness
-    // Add other known values as they are discovered
+    // Battery brand/com type live in the next 40-register block (ReadInput3 starts
+    // with SkipBefore(2) for these). Keep fields for callers but do not consume
+    // bytes past this 80-byte ReadInput2 block.
+    #[nom(Ignore)]
     pub bat_brand: u8,
-    
-    // Battery communication protocol type
-    // Known values:
-    // 0: Unknown/Not configured
-    // 1: RS485
-    // 2: CAN
-    // Add other known values as they are discovered
+    #[nom(Ignore)]
     pub bat_com_type: u8,
 
     // Timestamp of reading
-    #[nom(Parse = "Utils::current_time_for_nom")]
+    #[nom(Ignore)]
     pub time: UnixTime,
     // Datalog serial number
     #[nom(Ignore)]
@@ -740,7 +731,7 @@ pub struct ReadInput3 {
     pub soh_4: u8,
 
     // following are for influx capability only
-    #[nom(Parse = "Utils::current_time_for_nom")]
+    #[nom(Ignore)]
     pub time: UnixTime,
     #[nom(Ignore)]
     pub datalog: Serial,
@@ -885,7 +876,7 @@ pub struct ReadInput5 {
     pub volt_watt_p2: u16,           // Volt-Watt P2 setting
     
     // Timestamp and datalog
-    #[nom(Parse = "Utils::current_time_for_nom")]
+    #[nom(Ignore)]
     pub time: UnixTime,
     #[nom(Ignore)]
     pub datalog: Serial,
@@ -1645,11 +1636,10 @@ impl TranslatedData {
     }
 
     fn read_input2(&self) -> Result<ReadInput2> {
-        // Validate minimum size for ReadInput2 including bat_brand and bat_com_type
-        let min_size = 80;  // Minimum size for ReadInput2 block
+        let min_size = 80; // 40-register input block
         if self.values.len() < min_size {
             return Err(anyhow!(
-                "ReadInput2 data too short: {} bytes (minimum required: {}). Cannot read bat_brand and bat_com_type",
+                "ReadInput2 data too short: {} bytes (minimum required: {})",
                 self.values.len(),
                 min_size
             ));
@@ -1657,33 +1647,6 @@ impl TranslatedData {
 
         match ReadInput2::parse(&self.values) {
             Ok((_, mut r)) => {
-                // Log the raw values for debugging
-                debug!("ReadInput2 bat_brand: {}, bat_com_type: {}", r.bat_brand, r.bat_com_type);
-                
-                // Validate battery brand and communication type
-                if r.bat_brand == 0 {
-                    warn!("ReadInput2: bat_brand is 0, this may indicate missing or invalid data");
-                }
-                if r.bat_com_type == 0 {
-                    warn!("ReadInput2: bat_com_type is 0, this may indicate missing or invalid data");
-                }
-
-                // Validate battery brand value
-                match r.bat_brand {
-                    0 => warn!("ReadInput2: bat_brand is Unknown/Not configured"),
-                    1 => debug!("ReadInput2: bat_brand is Pylon"),
-                    2 => debug!("ReadInput2: bat_brand is Dyness"),
-                    unknown => warn!("ReadInput2: Unknown bat_brand value: {}", unknown),
-                }
-
-                // Validate battery communication type
-                match r.bat_com_type {
-                    0 => warn!("ReadInput2: bat_com_type is Unknown/Not configured"),
-                    1 => debug!("ReadInput2: bat_com_type is RS485"),
-                    2 => debug!("ReadInput2: bat_com_type is CAN"),
-                    unknown => warn!("ReadInput2: Unknown bat_com_type value: {}", unknown),
-                }
-                
                 r.e_pv_all = Utils::round(r.e_pv_all_1 + r.e_pv_all_2 + r.e_pv_all_3, 1);
                 r.datalog = self.datalog;
                 Ok(r)
@@ -2399,3 +2362,22 @@ impl ModbusError {
         }
     }
 }
+
+#[cfg(test)]
+mod parse_size_tests {
+    use super::*;
+
+    #[test]
+    fn read_input2_parses_80_zero_bytes() {
+        let td = TranslatedData {
+            datalog: Serial::from("2222222222"),
+            device_function: DeviceFunction::ReadInput,
+            inverter: Serial::from("5555555555"),
+            register: 40,
+            values: vec![0u8; 80],
+        };
+        td.read_input2()
+            .expect("ReadInput2 should parse a full 80-byte block");
+    }
+}
+
